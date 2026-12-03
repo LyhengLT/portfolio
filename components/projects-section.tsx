@@ -191,7 +191,7 @@ export function ProjectsSection() {
       const observer = new IntersectionObserver(
         ([entry]) => {
           if (entry.isIntersecting) {
-            setTimeout(() => el.classList.add("visible"), i * 100)
+            el.classList.add("visible")
             observer.disconnect()
           }
         },

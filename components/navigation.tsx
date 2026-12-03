@@ -74,7 +74,7 @@ export function Navigation() {
     const markVisible = (el: HTMLElement) => el.classList.add("visible")
     const isInViewport = (el: HTMLElement) => {
       const rect = el.getBoundingClientRect()
-      return rect.top < window.innerHeight * 0.92 && rect.bottom > window.innerHeight * 0.08
+      return rect.top < window.innerHeight * 1.15 && rect.bottom > 0
     }
 
     // Fallback for fast jumps the observer can miss. Throttled to one pass per frame
@@ -99,13 +99,11 @@ export function Navigation() {
             }
           })
         },
-        { rootMargin: "0px 0px -8% 0px", threshold: 0.05 }
+        // Reveal slightly before an element scrolls into view so you never scroll through blank space.
+        { rootMargin: "0px 0px 15% 0px", threshold: 0 }
       )
 
-      elements.forEach((el, index) => {
-        if (!el.style.getPropertyValue("--reveal-delay")) {
-          el.style.setProperty("--reveal-delay", `${Math.min(index, 8) * 45}ms`)
-        }
+      elements.forEach((el) => {
         if (isInViewport(el)) {
           markVisible(el)
         } else {
