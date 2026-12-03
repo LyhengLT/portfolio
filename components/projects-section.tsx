@@ -33,7 +33,7 @@ const projects = [
     result: "A production-deployed wellness app combining Vue 3 frontend, Go Fiber API, Oracle persistence, and Google Gemini AI in one cohesive product.",
     gradient: "from-[#5b7fa6] to-[#7eb8c9]",
     previewColor: "#5b7fa6",
-    image: "/projects/mindease.svg",
+    image: "/portfolio/projects/mindease.svg",
     featured: true,
     number: "01",
     githubUrl: "https://github.com/LyhengLT/mindease",
@@ -106,7 +106,7 @@ const projects = [
     featured: false,
     number: "04",
     githubUrl: "https://github.com/LyhengLT/bongthom-clone",
-    demoUrl: null,
+    demoUrl: "https://lyhenglt.github.io/bongthom-clone/",
   },
   {
     title: "RemoteOK Clone",
@@ -129,7 +129,7 @@ const projects = [
     featured: false,
     number: "05",
     githubUrl: "https://github.com/LyhengLT/remoteok-clone",
-    demoUrl: null,
+    demoUrl: "https://lyhenglt.github.io/remoteok-clone/",
   },
 ]
 

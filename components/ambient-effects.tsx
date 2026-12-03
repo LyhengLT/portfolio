@@ -1,7 +1,7 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
-import type { CSSProperties } from "react"
+import { memo, useEffect, useRef, useState } from "react"
+import type { CSSProperties, RefObject } from "react"
 
 const sections = [
   { id: "hero", label: "Intro" },
@@ -62,57 +62,207 @@ const signalLines = [
   { left: "21%", top: "58%", width: "24vw", rotate: "31deg", delay: "-24s" },
 ]
 
+const grains = Array.from({ length: 14 }, (_, i) => ({
+  id: i,
+  left: `${(i * 17 + 9) % 100}%`,
+  top: `${(i * 29 + 13) % 100}%`,
+  delay: `${i * -0.7}s`,
+  size: `${10 + (i % 5) * 4}px`,
+}))
+
+// Purely decorative and static: memoised so section changes never re-render
+// its ~60 animated nodes. Mouse parallax is applied via CSS variables on the ref.
+const AmbientStage = memo(function AmbientStage({ stageRef }: { stageRef: RefObject<HTMLDivElement | null> }) {
+  return (
+    <div className="ambient-stage" aria-hidden="true" ref={stageRef}>
+      <div className="ambient-beam ambient-beam-a" />
+      <div className="ambient-beam ambient-beam-b" />
+      <div className="ambient-wash ambient-wash-a" />
+      <div className="ambient-wash ambient-wash-b" />
+      <div className="ambient-wash ambient-wash-c" />
+      <div className="ambient-type-layer">
+        <span className="ambient-mega-word ambient-mega-word-a">DEVELOPER</span>
+        <span className="ambient-mega-word ambient-mega-word-b">FULL STACK</span>
+        <span className="ambient-mega-word ambient-mega-word-c">LYHENG</span>
+        {floatingWords.map((word) => (
+          <span
+            key={word.text}
+            className="ambient-floating-word"
+            style={
+              {
+                "--word-left": word.left,
+                "--word-top": word.top,
+                "--word-delay": word.delay,
+                "--word-duration": word.duration,
+                "--word-rotate": word.rotate,
+              } as CSSProperties
+            }
+          >
+            {word.text}
+          </span>
+        ))}
+        {runningRows.map((row, index) => (
+          <div key={row} className={`ambient-word-runner ambient-word-runner-${index + 1}`}>
+            <div className="ambient-word-track">
+              {Array.from({ length: 3 }, (_, repeatIndex) => (
+                <span key={`${row}-${repeatIndex}`}>{row}</span>
+              ))}
+            </div>
+          </div>
+        ))}
+        {typedPopWords.map((word) => (
+          <span
+            key={word.text}
+            className="ambient-type-pop"
+            style={
+              {
+                "--type-left": word.left,
+                "--type-top": word.top,
+                "--type-delay": word.delay,
+                "--type-width": word.width,
+                "--type-rotate": word.rotate,
+              } as CSSProperties
+            }
+          >
+            <span className="ambient-type-pop-text">{word.text}</span>
+          </span>
+        ))}
+        {popLetters.map((letter) => (
+          <span
+            key={letter.text}
+            className="ambient-letter-pop"
+            style={
+              {
+                "--letter-left": letter.left,
+                "--letter-top": letter.top,
+                "--letter-delay": letter.delay,
+              } as CSSProperties
+            }
+          >
+            {letter.text}
+          </span>
+        ))}
+      </div>
+      <div className="ambient-signal-map">
+        {signalLines.map((line) => (
+          <span
+            key={`${line.left}-${line.top}`}
+            className="ambient-signal-line"
+            style={
+              {
+                "--signal-left": line.left,
+                "--signal-top": line.top,
+                "--signal-width": line.width,
+                "--signal-rotate": line.rotate,
+                "--signal-delay": line.delay,
+              } as CSSProperties
+            }
+          />
+        ))}
+        {signalNodes.map((node) => (
+          <span
+            key={node.id}
+            className="ambient-signal-node"
+            style={
+              {
+                "--signal-left": node.left,
+                "--signal-top": node.top,
+                "--signal-delay": node.delay,
+              } as CSSProperties
+            }
+          >
+            {node.label}
+          </span>
+        ))}
+      </div>
+      <div className="paper-grain">
+        {grains.map((grain) => (
+          <span
+            key={grain.id}
+            style={
+              {
+                "--grain-left": grain.left,
+                "--grain-top": grain.top,
+                "--grain-delay": grain.delay,
+                "--grain-size": grain.size,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
+    </div>
+  )
+})
+
 export function AmbientEffects() {
   const [activeSection, setActiveSection] = useState("hero")
-  const [scrollProgress, setScrollProgress] = useState(0)
-  const [cursor, setCursor] = useState({ x: 0, y: 0, visible: false })
+  const stageRef = useRef<HTMLDivElement>(null)
+  const cursorRef = useRef<HTMLDivElement>(null)
+  const dockRef = useRef<HTMLDivElement>(null)
+  const percentRef = useRef<HTMLSpanElement>(null)
 
-  const grains = useMemo(
-    () =>
-      Array.from({ length: 14 }, (_, i) => ({
-        id: i,
-        left: `${(i * 17 + 9) % 100}%`,
-        top: `${(i * 29 + 13) % 100}%`,
-        delay: `${i * -0.7}s`,
-        size: `${10 + (i % 5) * 4}px`,
-      })),
-    []
-  )
-
+  // Cursor glow + parallax: written to element-scoped CSS variables once per
+  // animation frame. No React state, so mouse movement never re-renders.
   useEffect(() => {
-    const updateCursor = (event: PointerEvent) => {
-      setCursor({ x: event.clientX, y: event.clientY, visible: true })
-      document.documentElement.style.setProperty("--mouse-x", `${event.clientX}px`)
-      document.documentElement.style.setProperty("--mouse-y", `${event.clientY}px`)
-      document.documentElement.style.setProperty("--mouse-pan-x", `${((event.clientX / window.innerWidth) - 0.5) * 24}px`)
-      document.documentElement.style.setProperty("--mouse-pan-y", `${((event.clientY / window.innerHeight) - 0.5) * 24}px`)
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)")
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
+    if (!finePointer.matches || reducedMotion.matches) return
+
+    let frame = 0
+    let x = 0
+    let y = 0
+    const apply = () => {
+      frame = 0
+      const cursor = cursorRef.current
+      if (cursor) cursor.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`
+      const stage = stageRef.current
+      if (stage) {
+        stage.style.setProperty("--mouse-pan-x", `${((x / window.innerWidth) - 0.5) * 24}px`)
+        stage.style.setProperty("--mouse-pan-y", `${((y / window.innerHeight) - 0.5) * 24}px`)
+      }
     }
-    const hideCursor = () => setCursor((current) => ({ ...current, visible: false }))
+    const onMove = (event: PointerEvent) => {
+      x = event.clientX
+      y = event.clientY
+      cursorRef.current?.classList.add("is-visible")
+      if (!frame) frame = window.requestAnimationFrame(apply)
+    }
+    const onLeave = () => cursorRef.current?.classList.remove("is-visible")
 
-    window.addEventListener("pointermove", updateCursor)
-    window.addEventListener("pointerleave", hideCursor)
-
+    window.addEventListener("pointermove", onMove, { passive: true })
+    document.documentElement.addEventListener("pointerleave", onLeave)
     return () => {
-      window.removeEventListener("pointermove", updateCursor)
-      window.removeEventListener("pointerleave", hideCursor)
+      window.removeEventListener("pointermove", onMove)
+      document.documentElement.removeEventListener("pointerleave", onLeave)
+      if (frame) window.cancelAnimationFrame(frame)
     }
   }, [])
 
+  // Scroll progress for the dock: also frame-throttled and written directly to the DOM.
   useEffect(() => {
-    const updateProgress = () => {
+    let frame = 0
+    let last = -1
+    const update = () => {
+      frame = 0
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight
       const progress = maxScroll > 0 ? Math.min(window.scrollY / maxScroll, 1) : 0
-      setScrollProgress(Math.round(progress * 100))
-      document.documentElement.style.setProperty("--page-progress", progress.toString())
+      const percent = Math.round(progress * 100)
+      if (percent === last) return
+      last = percent
+      dockRef.current?.style.setProperty("--dock-progress", `${percent}%`)
+      if (percentRef.current) percentRef.current.textContent = `${percent}%`
+    }
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(update)
     }
 
-    updateProgress()
-    window.addEventListener("scroll", updateProgress, { passive: true })
-    window.addEventListener("resize", updateProgress)
-
+    update()
+    window.addEventListener("scroll", schedule, { passive: true })
+    window.addEventListener("resize", schedule)
     return () => {
-      window.removeEventListener("scroll", updateProgress)
-      window.removeEventListener("resize", updateProgress)
+      window.removeEventListener("scroll", schedule)
+      window.removeEventListener("resize", schedule)
+      if (frame) window.cancelAnimationFrame(frame)
     }
   }, [])
 
@@ -135,143 +285,21 @@ export function AmbientEffects() {
     return () => observers.forEach((observer) => observer.disconnect())
   }, [])
 
+  const activeLabel = sections.find((section) => section.id === activeSection)?.label
+
   return (
     <>
-      <div className="ambient-stage" aria-hidden="true">
-        <div className="ambient-beam ambient-beam-a" />
-        <div className="ambient-beam ambient-beam-b" />
-        <div className="ambient-wash ambient-wash-a" />
-        <div className="ambient-wash ambient-wash-b" />
-        <div className="ambient-wash ambient-wash-c" />
-        <div className="ambient-type-layer">
-          <span className="ambient-mega-word ambient-mega-word-a">DEVELOPER</span>
-          <span className="ambient-mega-word ambient-mega-word-b">FULL STACK</span>
-          <span className="ambient-mega-word ambient-mega-word-c">LYHENG</span>
-          {floatingWords.map((word) => (
-            <span
-              key={word.text}
-              className="ambient-floating-word"
-              style={
-                {
-                  "--word-left": word.left,
-                  "--word-top": word.top,
-                  "--word-delay": word.delay,
-                  "--word-duration": word.duration,
-                  "--word-rotate": word.rotate,
-                } as CSSProperties
-              }
-            >
-              {word.text}
-            </span>
-          ))}
-          {runningRows.map((row, index) => (
-            <div key={row} className={`ambient-word-runner ambient-word-runner-${index + 1}`}>
-              <div className="ambient-word-track">
-                {Array.from({ length: 3 }, (_, repeatIndex) => (
-                  <span key={`${row}-${repeatIndex}`}>{row}</span>
-                ))}
-              </div>
-            </div>
-          ))}
-          {typedPopWords.map((word) => (
-            <span
-              key={word.text}
-              className="ambient-type-pop"
-              style={
-                {
-                  "--type-left": word.left,
-                  "--type-top": word.top,
-                  "--type-delay": word.delay,
-                  "--type-width": word.width,
-                  "--type-rotate": word.rotate,
-                } as CSSProperties
-              }
-            >
-              <span className="ambient-type-pop-text">{word.text}</span>
-            </span>
-          ))}
-          {popLetters.map((letter) => (
-            <span
-              key={letter.text}
-              className="ambient-letter-pop"
-              style={
-                {
-                  "--letter-left": letter.left,
-                  "--letter-top": letter.top,
-                  "--letter-delay": letter.delay,
-                } as CSSProperties
-              }
-            >
-              {letter.text}
-            </span>
-          ))}
-        </div>
-        <div className="ambient-signal-map">
-          {signalLines.map((line) => (
-            <span
-              key={`${line.left}-${line.top}`}
-              className="ambient-signal-line"
-              style={
-                {
-                  "--signal-left": line.left,
-                  "--signal-top": line.top,
-                  "--signal-width": line.width,
-                  "--signal-rotate": line.rotate,
-                  "--signal-delay": line.delay,
-                } as CSSProperties
-              }
-            />
-          ))}
-          {signalNodes.map((node) => (
-            <span
-              key={node.id}
-              className="ambient-signal-node"
-              style={
-                {
-                  "--signal-left": node.left,
-                  "--signal-top": node.top,
-                  "--signal-delay": node.delay,
-                } as CSSProperties
-              }
-            >
-              {node.label}
-            </span>
-          ))}
-        </div>
-        <div className="paper-grain">
-          {grains.map((grain) => (
-            <span
-              key={grain.id}
-              style={
-                {
-                  "--grain-left": grain.left,
-                  "--grain-top": grain.top,
-                  "--grain-delay": grain.delay,
-                  "--grain-size": grain.size,
-                } as CSSProperties
-              }
-            />
-          ))}
-        </div>
-      </div>
+      <AmbientStage stageRef={stageRef} />
 
-      <div
-        className={`cursor-orbit ${cursor.visible ? "is-visible" : ""}`}
-        style={{ "--cursor-x": `${cursor.x}px`, "--cursor-y": `${cursor.y}px` } as CSSProperties}
-        aria-hidden="true"
-      />
+      <div ref={cursorRef} className="cursor-orbit" aria-hidden="true" />
 
-      <div
-        className="live-action-dock"
-        style={{ "--dock-progress": `${scrollProgress}%` } as CSSProperties}
-        aria-label={`Current section ${activeSection}, page progress ${scrollProgress}%`}
-      >
+      <div ref={dockRef} className="live-action-dock" aria-label={`Current section: ${activeLabel}`}>
         <span className="live-action-dot" />
-        <span className="live-action-section">{sections.find((section) => section.id === activeSection)?.label}</span>
+        <span className="live-action-section">{activeLabel}</span>
         <span className="live-action-track">
           <span className="live-action-fill" />
         </span>
-        <span className="live-action-percent">{scrollProgress}%</span>
+        <span ref={percentRef} className="live-action-percent">0%</span>
       </div>
 
       <aside className="section-rail" aria-label="Section navigation">

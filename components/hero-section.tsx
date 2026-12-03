@@ -8,7 +8,7 @@ const roles = [
   "Full-Stack Developer",
   "Go + Vue Builder",
   "Problem Solver",
-  "CS Student",
+  "Software Engineering Student",
 ]
 
 const stats = [
@@ -21,7 +21,7 @@ const heroLetters = "Lyheng".split("")
 const signalItems = ["Vue.js interfaces", "Go Fiber APIs", "Gemini AI integration", "AWS EC2 deployment"]
 
 const terminalLines = [
-  { prompt: "lyheng", command: "build", result: "mindease --thesis" },
+  { prompt: "lyheng", command: "build", result: "mindease --shipped" },
   { prompt: "stack", command: "ship", result: "vue + go + gemini + aws" },
   { prompt: "status", command: "ready", result: "open to opportunities" },
 ]
@@ -34,13 +34,13 @@ const liveActions = [
 ]
 
 const todayUpdates = [
-  "MindEase thesis project added",
+  "Year 4 at BELTEI complete",
   "AI & cloud stack now visible",
   "Now section reflects real focus",
 ]
 
 const latestUpdateItems = [
-  "Added MindEase — the thesis project — as the featured work: Vue 3, Go Fiber, Oracle DB, Gemini Flash, deployed on AWS EC2.",
+  "Finished year 4 at BELTEI — MindEase, my thesis, is complete: Vue 3, Go Fiber, Oracle DB, Gemini Flash, deployed on AWS EC2.",
   "Tech stack updated with Google Gemini API, Docker, and AWS EC2 to reflect the full picture of what I'm building.",
   "Now section and learning cards updated to match the current focus: shipping MindEase and integrating AI into real backends.",
 ]
@@ -73,21 +73,17 @@ function useTypewriter(words: string[], speed = 80, pause = 2200) {
   return displayed
 }
 
-export function HeroSection() {
+// Isolated so each typed character re-renders only this text, not the whole hero.
+function TypewriterText() {
   const typedText = useTypewriter(roles)
   const [mounted, setMounted] = useState(false)
-  const [actionIndex, setActionIndex] = useState(0)
-  const [buildNoteDate, setBuildNoteDate] = useState("Today")
+  useEffect(() => setMounted(true), [])
+  return <>{mounted ? typedText : roles[0]}</>
+}
 
-  useEffect(() => {
-    setMounted(true)
-    setBuildNoteDate(
-      new Intl.DateTimeFormat("en-US", {
-        month: "long",
-        day: "numeric",
-      }).format(new Date())
-    )
-  }, [])
+// Isolated so the 2.2s rotation re-renders only this span.
+function LiveActionText() {
+  const [actionIndex, setActionIndex] = useState(0)
 
   useEffect(() => {
     const interval = window.setInterval(() => {
@@ -95,6 +91,21 @@ export function HeroSection() {
     }, 2200)
 
     return () => window.clearInterval(interval)
+  }, [])
+
+  return <span className="terminal-live-text">{liveActions[actionIndex]}</span>
+}
+
+export function HeroSection() {
+  const [buildNoteDate, setBuildNoteDate] = useState("Today")
+
+  useEffect(() => {
+    setBuildNoteDate(
+      new Intl.DateTimeFormat("en-US", {
+        month: "long",
+        day: "numeric",
+      }).format(new Date())
+    )
   }, [])
 
   return (
@@ -158,7 +169,7 @@ export function HeroSection() {
             {/* Typewriter */}
             <div className="opacity-0 animate-slide-up animation-delay-300 min-h-12 flex items-center mb-7">
               <h2 className="text-3xl md:text-5xl font-bold text-foreground/80 leading-tight">
-                {mounted ? typedText : roles[0]}
+                <TypewriterText />
                 <span className="cursor-blink ml-0.5" />
               </h2>
             </div>
@@ -245,7 +256,7 @@ export function HeroSection() {
                 <span className="terminal-live-icon">
                   <Activity className="h-3.5 w-3.5" />
                 </span>
-                <span className="terminal-live-text">{liveActions[actionIndex]}</span>
+                <LiveActionText />
                 <span className="terminal-equalizer" aria-hidden="true">
                   <span />
                   <span />

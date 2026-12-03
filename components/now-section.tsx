@@ -7,10 +7,10 @@ import { Code2, DatabaseZap, Gauge, Rocket, Sparkles } from "lucide-react"
 const focusItems = [
   {
     title: "MindEase Thesis",
-    description: "Shipping the final version of my AI-powered mental wellness app — Vue 3 frontend, Go Fiber API, Oracle DB, and Gemini Flash integration deployed on AWS EC2.",
+    description: "Completed my thesis: an AI-powered mental wellness app — Vue 3 frontend, Go Fiber API, Oracle DB, and Gemini Flash integration deployed on AWS EC2.",
     icon: Sparkles,
-    progress: 90,
-    note: "Thesis project",
+    progress: 100,
+    note: "Completed",
     color: "#5b7fa6",
   },
   {
@@ -32,6 +32,7 @@ const focusItems = [
 ]
 
 const roadmap = [
+  "Land a junior developer role",
   "Ship MindEase v1 publicly",
   "Write MindEase project case study",
   "Improve API error handling & docs",

@@ -1,7 +1,6 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import type { CSSProperties } from "react"
+import { useState, useEffect, useRef } from "react"
 import { Menu, X } from "lucide-react"
 
 const navLinks = [
@@ -18,7 +17,7 @@ export function Navigation() {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [activeSection, setActiveSection] = useState("")
-  const [scrollProgress, setScrollProgress] = useState(0)
+  const navRef = useRef<HTMLElement>(null)
 
   // Disable browser scroll restoration so page always starts at top on refresh
   useEffect(() => {
@@ -27,14 +26,25 @@ export function Navigation() {
   }, [])
 
   useEffect(() => {
-    const handleScroll = () => {
+    // Progress is written straight to a CSS variable once per frame, so scrolling
+    // never re-renders the nav. isScrolled only changes at the 50px threshold.
+    let frame = 0
+    const update = () => {
+      frame = 0
       const maxScroll = document.documentElement.scrollHeight - window.innerHeight
+      const progress = maxScroll > 0 ? Math.min(window.scrollY / maxScroll, 1) : 0
+      navRef.current?.style.setProperty("--scroll-progress", progress.toFixed(4))
       setIsScrolled(window.scrollY > 50)
-      setScrollProgress(maxScroll > 0 ? Math.min(window.scrollY / maxScroll, 1) : 0)
     }
-    handleScroll()
-    window.addEventListener("scroll", handleScroll)
-    return () => window.removeEventListener("scroll", handleScroll)
+    const handleScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener("scroll", handleScroll, { passive: true })
+    return () => {
+      window.removeEventListener("scroll", handleScroll)
+      if (frame) window.cancelAnimationFrame(frame)
+    }
   }, [])
 
   useEffect(() => {
@@ -67,7 +77,17 @@ export function Navigation() {
       return rect.top < window.innerHeight * 0.92 && rect.bottom > window.innerHeight * 0.08
     }
 
-    const revealCurrentViewport = () => elements.filter(isInViewport).forEach(markVisible)
+    // Fallback for fast jumps the observer can miss. Throttled to one pass per frame
+    // and skips elements already revealed, to avoid layout reads on every scroll event.
+    let revealFrame = 0
+    const revealCurrentViewport = () => {
+      if (revealFrame) return
+      revealFrame = window.requestAnimationFrame(() => {
+        revealFrame = 0
+        elements = elements.filter((el) => !el.classList.contains("visible"))
+        elements.filter(isInViewport).forEach(markVisible)
+      })
+    }
     const setupReveal = () => {
       elements = Array.from(document.querySelectorAll<HTMLElement>(selector))
       observer = new IntersectionObserver(
@@ -100,6 +120,7 @@ export function Navigation() {
 
     return () => {
       window.clearTimeout(setupTimer)
+      if (revealFrame) window.cancelAnimationFrame(revealFrame)
       observer?.disconnect()
       window.removeEventListener("hashchange", revealCurrentViewport)
       window.removeEventListener("scroll", revealCurrentViewport)
@@ -120,7 +141,7 @@ export function Navigation() {
           ? "bg-background/80 backdrop-blur-xl border-b border-border shadow-lg shadow-background/20"
           : "bg-transparent"
       }`}
-      style={{ "--scroll-progress": scrollProgress } as CSSProperties}
+      ref={navRef}
     >
       <div className="scroll-progress absolute bottom-0 left-0 h-px w-full bg-gradient-to-r from-primary via-[#caa26a] to-accent" />
       <div className="max-w-6xl mx-auto px-6 lg:px-12">
