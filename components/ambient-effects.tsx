@@ -285,6 +285,26 @@ export function AmbientEffects() {
     return () => observers.forEach((observer) => observer.disconnect())
   }, [])
 
+  // Pause every animation inside sections that are off screen (see
+  // .section-shell.is-offscreen in globals.css), so only visible sections animate.
+  useEffect(() => {
+    const shells = Array.from(document.querySelectorAll<HTMLElement>(".section-shell, #hero"))
+    shells.forEach((el) => el.classList.add("is-offscreen"))
+    const hero = document.getElementById("hero")
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          entry.target.classList.toggle("is-offscreen", !entry.isIntersecting)
+          // The fixed background only animates while the hero is on screen.
+          if (entry.target === hero) stageRef.current?.classList.toggle("is-offscreen", !entry.isIntersecting)
+        })
+      },
+      { rootMargin: "200px 0px" }
+    )
+    shells.forEach((el) => observer.observe(el))
+    return () => observer.disconnect()
+  }, [])
+
   const activeLabel = sections.find((section) => section.id === activeSection)?.label
 
   return (

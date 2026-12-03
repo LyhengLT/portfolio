@@ -187,45 +187,6 @@ main > footer {
   to   { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes reveal-lift {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 64px, 0) scale(0.96);
-    filter: blur(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-    filter: blur(0);
-  }
-}
-
-@keyframes reveal-left-modern {
-  from {
-    opacity: 0;
-    transform: translate3d(-56px, 24px, 0) scale(0.97);
-    filter: blur(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-    filter: blur(0);
-  }
-}
-
-@keyframes reveal-right-modern {
-  from {
-    opacity: 0;
-    transform: translate3d(56px, 24px, 0) scale(0.97);
-    filter: blur(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-    filter: blur(0);
-  }
-}
-
 @keyframes line-grow {
   from { transform: scaleX(0); }
   to   { transform: scaleX(1); }
@@ -701,81 +662,26 @@ main > footer {
 .animation-delay-1200 { animation-delay: 1.2s; }
 
 /* ─── Scroll-reveal ───────────────────────────────────── */
-.reveal {
-  opacity: 0;
-  transform: translate3d(0, 54px, 0) scale(0.97);
-  filter: blur(12px);
-  transition:
-    opacity 0.85s cubic-bezier(0.16,1,0.3,1),
-    transform 0.85s cubic-bezier(0.16,1,0.3,1),
-    filter 0.85s cubic-bezier(0.16,1,0.3,1);
-  transition-delay: var(--reveal-delay, 0ms);
-  will-change: opacity, transform, filter;
-}
-.reveal.visible {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
-  filter: blur(0);
-}
-.reveal-left {
-  opacity: 0;
-  transform: translate3d(-56px, 28px, 0) scale(0.97);
-  filter: blur(12px);
-  transition:
-    opacity 0.9s cubic-bezier(0.16,1,0.3,1),
-    transform 0.9s cubic-bezier(0.16,1,0.3,1),
-    filter 0.9s cubic-bezier(0.16,1,0.3,1);
-  transition-delay: var(--reveal-delay, 0ms);
-  will-change: opacity, transform, filter;
-}
-.reveal-left.visible {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
-  filter: blur(0);
-}
-.reveal-right {
-  opacity: 0;
-  transform: translate3d(56px, 28px, 0) scale(0.97);
-  filter: blur(12px);
-  transition:
-    opacity 0.9s cubic-bezier(0.16,1,0.3,1),
-    transform 0.9s cubic-bezier(0.16,1,0.3,1),
-    filter 0.9s cubic-bezier(0.16,1,0.3,1);
-  transition-delay: var(--reveal-delay, 0ms);
-  will-change: opacity, transform, filter;
-}
-.reveal-right.visible {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
-  filter: blur(0);
-}
-
+/* Reveal on scroll: JS adds .visible just before an element enters the
+   viewport. Opacity + transform only (no blur, no will-change) so it stays
+   cheap; elements never sit blank while you scroll. */
 .reveal,
 .reveal-left,
 .reveal-right {
+  opacity: 0;
+  transition:
+    opacity 0.5s cubic-bezier(0.16,1,0.3,1),
+    transform 0.5s cubic-bezier(0.16,1,0.3,1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal { transform: translate3d(0, 24px, 0); }
+.reveal-left { transform: translate3d(-24px, 0, 0); }
+.reveal-right { transform: translate3d(24px, 0, 0); }
+.reveal.visible,
+.reveal-left.visible,
+.reveal-right.visible {
   opacity: 1;
   transform: none;
-  filter: none;
-}
-
-@supports (animation-timeline: view()) {
-  .reveal {
-    animation: reveal-lift both;
-    animation-timeline: view();
-    animation-range: entry 0% cover 34%;
-  }
-
-  .reveal-left {
-    animation: reveal-left-modern both;
-    animation-timeline: view();
-    animation-range: entry 0% cover 34%;
-  }
-
-  .reveal-right {
-    animation: reveal-right-modern both;
-    animation-timeline: view();
-    animation-range: entry 0% cover 34%;
-  }
 }
 
 .section-shell {
@@ -2013,7 +1919,6 @@ main > footer {
   transform: translate(-50%, -50%);
   transition: opacity 0.25s ease;
   will-change: transform;
-  mix-blend-mode: multiply;
 }
 
 .cursor-orbit.is-visible {
@@ -3304,4 +3209,30 @@ main > footer {
 }
 .gradient-border:hover::before {
   opacity: 1;
+}
+
+/* Performance: sections that are off screen pause all their animations, and
+   the fixed background freezes once you scroll past the hero (toggled by
+   components/ambient-effects.tsx). Only what you see animates. */
+.is-offscreen,
+.is-offscreen::before,
+.is-offscreen::after,
+.is-offscreen *,
+.is-offscreen *::before,
+.is-offscreen *::after {
+  animation-play-state: paused !important;
+}
+
+/* Project cards: the decorative loops (wires, orbits, metric shimmer) only
+   run while you hover that card, instead of ~70 animations running nonstop. */
+.tilt-card:not(:hover) .project-preview,
+.tilt-card:not(:hover) .project-preview *,
+.tilt-card:not(:hover) .project-preview::before,
+.tilt-card:not(:hover) .project-preview::after,
+.tilt-card:not(:hover) .project-preview *::before,
+.tilt-card:not(:hover) .project-preview *::after,
+.tilt-card:not(:hover) .project-metric-card,
+.tilt-card:not(:hover) .project-metric-card *,
+.tilt-card:not(:hover) .project-metric-card::after {
+  animation-play-state: paused !important;
 }
