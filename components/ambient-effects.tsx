@@ -256,12 +256,23 @@ export function AmbientEffects() {
       if (!frame) frame = window.requestAnimationFrame(update)
     }
 
+    // The dock floats over the content, so only show it while the user is
+    // scrolling; at rest it fades out and never covers a card.
+    let idleTimer = 0
+    const onScroll = () => {
+      schedule()
+      dockRef.current?.classList.add("is-active")
+      window.clearTimeout(idleTimer)
+      idleTimer = window.setTimeout(() => dockRef.current?.classList.remove("is-active"), 1200)
+    }
+
     update()
-    window.addEventListener("scroll", schedule, { passive: true })
+    window.addEventListener("scroll", onScroll, { passive: true })
     window.addEventListener("resize", schedule)
     return () => {
-      window.removeEventListener("scroll", schedule)
+      window.removeEventListener("scroll", onScroll)
       window.removeEventListener("resize", schedule)
+      window.clearTimeout(idleTimer)
       if (frame) window.cancelAnimationFrame(frame)
     }
   }, [])
