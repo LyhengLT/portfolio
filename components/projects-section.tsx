@@ -82,8 +82,8 @@ const projects = [
     image: "/portfolio/projects/wip-clone.svg",
     featured: false,
     number: "03",
-    githubUrl: null,
-    demoUrl: null,
+    githubUrl: "https://github.com/LyhengLT/wip-clone",
+    demoUrl: "https://lyhenglt.github.io/wip-clone/",
   },
   {
     title: "BongThom Clone",
