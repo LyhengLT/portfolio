@@ -36,8 +36,8 @@ const projects = [
     image: "/portfolio/projects/mindease.svg",
     featured: true,
     number: "01",
-    githubUrl: "https://github.com/LyhengLT/mindease",
-    demoUrl: "https://lyhenglt.github.io/mindease",
+    githubUrl: "https://github.com/LyhengLT/mindease-frontend",
+    demoUrl: "https://mindease.vercel.app",
   },
   {
     title: "Nomads Go",
