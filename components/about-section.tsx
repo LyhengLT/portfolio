@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, useState } from "react"
 import type { CSSProperties } from "react"
 import { Code2, Rocket, Heart, Coffee, Target, GitBranch, Layers3, Gauge } from "lucide-react"
 
@@ -60,6 +60,15 @@ const buildApproach = [
 
 export function AboutSection() {
   const sectionRef = useRef<HTMLElement>(null)
+  const [photoAvailable, setPhotoAvailable] = useState(true)
+  const photoRef = useRef<HTMLImageElement>(null)
+
+  // The static HTML can finish loading (or failing) the photo before React
+  // attaches onError, so also check its state once mounted.
+  useEffect(() => {
+    const img = photoRef.current
+    if (img && img.complete && img.naturalWidth === 0) setPhotoAvailable(false)
+  }, [])
 
   useEffect(() => {
     const section = sectionRef.current
@@ -94,7 +103,7 @@ export function AboutSection() {
             Who I Am
           </h2>
           <p className="reveal section-subtitle text-muted-foreground">
-            A CS student turned builder — turning ideas into working software.
+            A Software Engineering student turned builder — turning ideas into working software.
           </p>
         </div>
 
@@ -103,8 +112,9 @@ export function AboutSection() {
           <div className="reveal-left space-y-6 text-lg md:text-xl">
             <p className="text-foreground/85 leading-relaxed">
               I&apos;m <span className="text-primary font-semibold">Lyheng</span>, a developer
-              studying at <span className="text-accent font-semibold">BELTEI International University</span>{" "}
-              in Phnom Penh, Cambodia.
+              studying Software Engineering at{" "}
+              <span className="text-accent font-semibold">BELTEI International University</span>{" "}
+              in Phnom Penh, Cambodia. I&apos;ve just completed year 4.
             </p>
             <p className="text-muted-foreground leading-relaxed">
               My approach: learn by building real things. Instead of toy projects, I clone
@@ -144,10 +154,27 @@ export function AboutSection() {
               <span className="avatar-orbit-dot avatar-orbit-dot-c" aria-hidden="true" />
               <div className="avatar-shell w-64 h-64 md:w-80 md:h-80 rounded-full bg-gradient-to-br from-primary via-[#caa26a] to-accent p-0.5 shadow-2xl shadow-primary/15">
                 <div className="avatar-core-panel w-full h-full rounded-full flex flex-col items-center justify-center gap-1">
-                  <span className="avatar-core-initials text-7xl md:text-8xl font-black bg-gradient-to-br from-primary to-accent bg-clip-text text-transparent">
-                    LH
-                  </span>
-                  <span className="avatar-core-label text-sm md:text-base font-mono">Developer</span>
+                  {/* Profile photo; falls back to the initials if the file is missing. */}
+                  {photoAvailable && (
+                    <img
+                      ref={photoRef}
+                      src="/portfolio/profile.jpg"
+                      alt="Lyheng"
+                      width={640}
+                      height={640}
+                      decoding="async"
+                      className="avatar-photo"
+                      onError={() => setPhotoAvailable(false)}
+                    />
+                  )}
+                  {!photoAvailable && (
+                    <>
+                      <span className="avatar-core-initials text-7xl md:text-8xl font-black bg-gradient-to-br from-primary to-accent bg-clip-text text-transparent">
+                        LH
+                      </span>
+                      <span className="avatar-core-label text-sm md:text-base font-mono">Developer</span>
+                    </>
+                  )}
                 </div>
               </div>
               <div className="avatar-chip avatar-chip-a absolute top-6 -right-5 bg-card border border-border rounded-lg px-3.5 py-2 text-sm font-mono text-[#68795d] shadow-lg transition-transform duration-300 hover:-translate-y-1">

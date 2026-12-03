@@ -1,6 +1,6 @@
 # Hey, I'm Lyheng 👋
 
-I'm a programming student at **BELTEI** and a self-driven developer who loves building real things — from pixel-perfect site clones to full-stack web apps.
+I'm a Software Engineering student at **BELTEI** (year 4 complete) and a self-driven developer who loves building real things — from pixel-perfect site clones to full-stack web apps.
 
 ---
 
@@ -33,7 +33,7 @@ Some things I've built:
 
 ---
 
-## 📚 Currently Studying
+## 📚 Recently Studied
 
 - Full-stack web development (Vue + Go)
 - Oracle Database II — LOBs, bulk processing, result caching
