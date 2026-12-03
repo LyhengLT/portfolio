@@ -1119,7 +1119,6 @@ main > footer {
 
 .build-log-card {
   position: relative;
-  min-height: 100%;
   border: 1px solid var(--border);
   border-radius: 1rem;
   padding: clamp(1.35rem, 3vw, 2rem);
@@ -1945,6 +1944,21 @@ main > footer {
   line-height: 1;
   box-shadow: 0 18px 60px rgba(72, 49, 31, 0.12);
   backdrop-filter: blur(16px);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, -0.4rem, 0);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.live-action-dock.is-active {
+  opacity: 1;
+  transform: none;
+}
+
+@media (max-width: 640px) {
+  .live-action-dock {
+    transform: translate3d(0, 0.4rem, 0);
+  }
 }
 
 .live-action-dot {
