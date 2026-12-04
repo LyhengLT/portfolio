@@ -33,7 +33,7 @@ const projects = [
     result: "A production-deployed wellness app combining Vue 3 frontend, Go Fiber API, Oracle persistence, and Google Gemini AI in one cohesive product.",
     gradient: "from-[#5b7fa6] to-[#7eb8c9]",
     previewColor: "#5b7fa6",
-    image: "/portfolio/projects/mindease.svg",
+    image: "/portfolio/projects/mindease.webp",
     featured: true,
     number: "01",
     githubUrl: "https://github.com/LyhengLT/mindease-frontend",
@@ -56,7 +56,7 @@ const projects = [
     result: "A full product-style clone with frontend, backend, and database pieces working together.",
     gradient: "from-[#9b5f3d] to-[#caa26a]",
     previewColor: "#9b5f3d",
-    image: "/portfolio/projects/nomads-go.svg",
+    image: "/portfolio/projects/nomads-go.webp",
     featured: false,
     number: "02",
     githubUrl: "https://github.com/LyhengLT/nomads-clone",
@@ -79,7 +79,7 @@ const projects = [
     result: "A focused exercise in spacing, typography, and browser-native JavaScript without framework help.",
     gradient: "from-[#a65f4a] to-[#d6a071]",
     previewColor: "#a65f4a",
-    image: "/portfolio/projects/wip-clone.svg",
+    image: "/portfolio/projects/wip-clone.webp",
     featured: false,
     number: "03",
     githubUrl: "https://github.com/LyhengLT/wip-clone",
@@ -102,7 +102,7 @@ const projects = [
     result: "A Cambodia-focused product clone shaped around practical listing and browsing flows.",
     gradient: "from-[#68795d] to-[#a4a86f]",
     previewColor: "#68795d",
-    image: "/portfolio/projects/bongthom-clone.svg",
+    image: "/portfolio/projects/bongthom-clone.webp",
     featured: false,
     number: "04",
     githubUrl: "https://github.com/LyhengLT/bongthom-clone",
@@ -125,7 +125,7 @@ const projects = [
     result: "A clean vanilla app that keeps logic, state, and UI behavior separated.",
     gradient: "from-[#374151] to-[#8f6b45]",
     previewColor: "#374151",
-    image: "/portfolio/projects/remoteok-clone.svg",
+    image: "/portfolio/projects/remoteok-clone.webp",
     featured: false,
     number: "05",
     githubUrl: "https://github.com/LyhengLT/remoteok-clone",
@@ -279,18 +279,16 @@ export function ProjectsSection() {
                     src={project.image}
                     alt={`${project.title} project preview`}
                     className="project-preview-image"
+                    width={960}
+                    height={600}
                     loading="lazy"
+                    decoding="async"
                   />
                   <span className="project-preview-label">{project.tagline}</span>
                   <span className="project-preview-status">
                     <Activity className="h-3.5 w-3.5" />
                     Build signal
                   </span>
-                  <span className="project-preview-wire project-preview-wire-a" />
-                  <span className="project-preview-wire project-preview-wire-b" />
-                  <span className="project-preview-orbit project-preview-orbit-a" />
-                  <span className="project-preview-orbit project-preview-orbit-b" />
-                  <span className="project-preview-shape" />
                 </div>
 
                 {/* Top row */}

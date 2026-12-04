@@ -2783,7 +2783,6 @@ main > footer {
 
 .project-preview {
   position: relative;
-  min-height: 12rem;
   overflow: hidden;
   border-radius: 1rem;
   border: 1px solid oklch(0.58 0.11 55 / 0.14);
@@ -2816,13 +2815,15 @@ main > footer {
 }
 
 .project-preview-image {
-  position: absolute;
-  inset: 2.45rem 0 0;
+  position: relative;
   z-index: 1;
+  display: block;
   width: 100%;
-  height: calc(100% - 2.45rem);
+  height: auto;
+  aspect-ratio: 16 / 10;
   object-fit: cover;
-  opacity: 0.92;
+  object-position: top center;
+  opacity: 0.96;
   transform: scale(1.015);
   transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), filter 0.5s ease, opacity 0.5s ease;
 }
